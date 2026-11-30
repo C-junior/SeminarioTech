@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SGT-TO · Gestão do Teletrabalho</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="bg-glow" aria-hidden="true"></div>
+
+    <!-- TELA DE AUTENTICAÇÃO -->
+    <main id="auth-view" class="auth-shell">
+      <section class="glass-card auth-card">
+        <header class="brand-header">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2L3 7v10l9 5 9-5V7l-9-5z" />
+              <path d="M12 22V12" />
+              <path d="M21 7l-9 5-9-5" />
+            </svg>
+          </div>
+          <div>
+            <h1>SGT-TO</h1>
+            <p class="muted-xs">ATI-TO · Gestão do Teletrabalho</p>
+          </div>
+        </header>
+
+        <nav class="seg-tabs" role="tablist" aria-label="Autenticação">
+          <button type="button" class="seg-btn active" data-auth-tab="login">Entrar</button>
+          <button type="button" class="seg-btn" data-auth-tab="register">Cadastrar</button>
+          <button type="button" class="seg-btn" data-auth-tab="reset">Recuperar</button>
+        </nav>
+
+        <!-- LOGIN -->
+        <form id="form-login" class="stack" autocomplete="on">
+          <div class="field">
+            <label for="login-email">E-mail</label>
+            <input id="login-email" type="email" placeholder="nome@ati.to.gov.br" required />
+          </div>
+          <div class="field">
+            <label for="login-senha">Senha</label>
+            <input id="login-senha" type="password" placeholder="••••••••" required />
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">Entrar</button>
+
+          <div class="quick-access">
+            <span class="muted-xs">Acesso rápido:</span>
+            <div class="quick-pills">
+              <button type="button" class="chip-btn" id="fill-chefia">Chefia</button>
+              <button type="button" class="chip-btn" id="fill-servidor">Servidor</button>
+            </div>
+          </div>
+        </form>
+
+        <!-- CADASTRO -->
+        <form id="form-register" class="stack hidden">
+          <div class="field">
+            <label for="reg-nome">Nome completo</label>
+            <input id="reg-nome" type="text" minlength="3" placeholder="Nome completo" required />
+          </div>
+          <div class="field">
+            <label for="reg-email">E-mail</label>
+            <input id="reg-email" type="email" placeholder="nome@ati.to.gov.br" required />
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="reg-senha">Senha</label>
+              <input id="reg-senha" type="password" minlength="6" placeholder="Mín. 6 caracteres" required />
+            </div>
+            <div class="field">
+              <label for="reg-perfil">Perfil</label>
+              <select id="reg-perfil">
+                <option value="CHEFIA_IMEDIATA">Chefia Imediata</option>
+                <option value="SERVIDOR">Servidor</option>
+                <option value="GESTOR_ESTRATEGICO">Gestor Estratégico</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">Criar conta</button>
+        </form>
+
+        <!-- RECUPERAÇÃO DE SENHA -->
+        <div id="panel-reset" class="stack hidden">
+          <form id="form-forgot" class="stack">
+            <div class="field">
+              <label for="forgot-email">E-mail cadastrado</label>
+              <div class="inline-group">
+                <input id="forgot-email" type="email" placeholder="nome@ati.to.gov.br" required />
+                <button type="submit" class="btn btn-secondary">Gerar token</button>
+              </div>
+            </div>
+          </form>
+
+          <div id="reset-token-box" class="token-box hidden">
+            <span class="muted-xs">Token gerado</span>
+            <code id="reset-token-preview"></code>
+          </div>
+
+          <form id="form-reset" class="stack">
+            <div class="field">
+              <label for="reset-token">Token</label>
+              <input id="reset-token" type="text" placeholder="Cole o token recebido" required />
+            </div>
+            <div class="field">
+              <label for="reset-nova-senha">Nova senha</label>
+              <input id="reset-nova-senha" type="password" minlength="6" placeholder="Mín. 6 caracteres" required />
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">Redefinir senha</button>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <!-- PAINEL PRINCIPAL -->
+    <div id="app-view" class="app-shell hidden">
+      <header class="topbar glass-bar">
+        <div class="topbar-inner">
+          <div class="brand-inline">
+            <div class="brand-mark sm" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2L3 7v10l9 5 9-5V7l-9-5z" />
+                <path d="M12 22V12" />
+                <path d="M21 7l-9 5-9-5" />
+              </svg>
+            </div>
+            <span class="brand-title">SGT-TO</span>
+          </div>
+
+          <nav class="nav-pills" aria-label="Navegação principal">
+            <button type="button" class="nav-pill active" data-section="planos">Planos</button>
+            <button type="button" class="nav-pill" data-section="metas">Metas</button>
+          </nav>
+
+          <div class="user-area">
+            <div class="user-meta">
+              <span id="user-name" class="user-name"></span>
+              <span id="user-role" class="badge badge-blue"></span>
+            </div>
+            <button type="button" id="btn-logout" class="btn btn-ghost btn-sm">Sair</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="container">
+        <!-- KPIs -->
+        <section class="kpi-grid" aria-label="Resumo">
+          <article class="glass-card kpi-card">
+            <span class="kpi-label">Planos</span>
+            <strong id="kpi-planos" class="kpi-value">0</strong>
+          </article>
+          <article class="glass-card kpi-card">
+            <span class="kpi-label">Planos ativos</span>
+            <strong id="kpi-ativos" class="kpi-value">0</strong>
+          </article>
+          <article class="glass-card kpi-card">
+            <span class="kpi-label">Metas concluídas</span>
+            <strong id="kpi-metas-ok" class="kpi-value">0</strong>
+          </article>
+        </section>
+
+        <!-- SEÇÃO PLANOS -->
+        <section id="section-planos" class="glass-card panel">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h2>Planos de Trabalho</h2>
+              <span id="readonly-badge" class="badge badge-slate hidden">Somente leitura</span>
+            </div>
+            <div class="panel-actions">
+              <select id="filter-plano-status" class="select-sm" aria-label="Filtrar planos por status">
+                <option value="">Todos os status</option>
+                <option value="ATIVO">Ativo</option>
+                <option value="RASCUNHO">Rascunho</option>
+                <option value="ENCERRADO">Encerrado</option>
+              </select>
+              <button type="button" id="btn-novo-plano" class="btn btn-primary btn-sm">+ Novo plano</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Competência</th>
+                  <th>Servidor</th>
+                  <th>Modalidade</th>
+                  <th>Carga</th>
+                  <th>Metas</th>
+                  <th>Status</th>
+                  <th class="col-actions">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-planos"></tbody>
+            </table>
+          </div>
+          <div id="empty-planos" class="empty-state hidden">Nenhum plano encontrado.</div>
+        </section>
+
+        <!-- SEÇÃO METAS -->
+        <section id="section-metas" class="glass-card panel hidden">
+          <div class="panel-header">
+            <h2>Metas de Atividade</h2>
+            <div class="panel-actions">
+              <select id="filter-meta-plano" class="select-sm" aria-label="Filtrar metas por plano">
+                <option value="">Todos os planos</option>
+              </select>
+              <select id="filter-meta-status" class="select-sm" aria-label="Filtrar metas por status">
+                <option value="">Todos os status</option>
+                <option value="A_FAZER">A fazer</option>
+                <option value="EM_ANDAMENTO">Em andamento</option>
+                <option value="CONCLUIDA">Concluída</option>
+                <option value="ATRASADA">Atrasada</option>
+              </select>
+              <button type="button" id="btn-nova-meta" class="btn btn-primary btn-sm">+ Nova meta</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Meta</th>
+                  <th>Plano</th>
+                  <th>Complexidade</th>
+                  <th>Horas</th>
+                  <th>Prazo</th>
+                  <th>Status</th>
+                  <th class="col-actions">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-metas"></tbody>
+            </table>
+          </div>
+          <div id="empty-metas" class="empty-state hidden">Nenhuma meta encontrada.</div>
+        </section>
+      </main>
+    </div>
+
+    <!-- MODAL PLANO -->
+    <div id="modal-plano" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-plano-title">
+      <div class="glass-card modal-card">
+        <header class="modal-header">
+          <h3 id="modal-plano-title">Novo Plano de Trabalho</h3>
+          <button type="button" class="icon-close" data-close-modal="modal-plano" aria-label="Fechar">✕</button>
+        </header>
+        <form id="form-plano" class="stack">
+          <input type="hidden" id="plano-id" />
+          <div class="field">
+            <label for="plano-servidor">Servidor</label>
+            <select id="plano-servidor" required></select>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="plano-mes">Mês</label>
+              <input id="plano-mes" type="number" min="1" max="12" required />
+            </div>
+            <div class="field">
+              <label for="plano-ano">Ano</label>
+              <input id="plano-ano" type="number" min="2020" max="2100" required />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="plano-modalidade">Modalidade</label>
+              <select id="plano-modalidade">
+                <option value="PARCIAL">Parcial</option>
+                <option value="INTEGRAL">Integral</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="plano-status">Status</label>
+              <select id="plano-status">
+                <option value="RASCUNHO">Rascunho</option>
+                <option value="ATIVO">Ativo</option>
+                <option value="ENCERRADO">Encerrado</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="plano-horas-pres">Horas presenciais</label>
+              <input id="plano-horas-pres" type="number" min="0" step="0.5" value="0" required />
+            </div>
+            <div class="field">
+              <label for="plano-horas-tele">Horas teletrabalho</label>
+              <input id="plano-horas-tele" type="number" min="0" step="0.5" value="160" required />
+            </div>
+          </div>
+          <div class="check-row">
+            <label class="check-label"><input type="checkbox" id="plano-aceite-chefia" /> Ciência chefia</label>
+            <label class="check-label"><input type="checkbox" id="plano-aceite-servidor" /> Ciência servidor</label>
+          </div>
+          <footer class="modal-footer">
+            <button type="button" class="btn btn-ghost" data-close-modal="modal-plano">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Salvar</button>
+          </footer>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL CLONAR PLANO -->
+    <div id="modal-clone" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-clone-title">
+      <div class="glass-card modal-card modal-sm">
+        <header class="modal-header">
+          <h3 id="modal-clone-title">Clonar Plano</h3>
+          <button type="button" class="icon-close" data-close-modal="modal-clone" aria-label="Fechar">✕</button>
+        </header>
+        <form id="form-clone" class="stack">
+          <input type="hidden" id="clone-plano-id" />
+          <div class="grid-2">
+            <div class="field">
+              <label for="clone-mes">Mês destino</label>
+              <input id="clone-mes" type="number" min="1" max="12" required />
+            </div>
+            <div class="field">
+              <label for="clone-ano">Ano destino</label>
+              <input id="clone-ano" type="number" min="2020" max="2100" required />
+            </div>
+          </div>
+          <footer class="modal-footer">
+            <button type="button" class="btn btn-ghost" data-close-modal="modal-clone">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Clonar</button>
+          </footer>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL META -->
+    <div id="modal-meta" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-meta-title">
+      <div class="glass-card modal-card">
+        <header class="modal-header">
+          <h3 id="modal-meta-title">Nova Meta de Atividade</h3>
+          <button type="button" class="icon-close" data-close-modal="modal-meta" aria-label="Fechar">✕</button>
+        </header>
+        <form id="form-meta" class="stack">
+          <input type="hidden" id="meta-id" />
+          <div class="field">
+            <label for="meta-plano">Plano de Trabalho</label>
+            <select id="meta-plano" required></select>
+          </div>
+          <div class="field">
+            <label for="meta-titulo">Título</label>
+            <input id="meta-titulo" type="text" minlength="3" maxlength="180" placeholder="Título da entrega" required />
+          </div>
+          <div class="field">
+            <label for="meta-descricao">Descrição da entrega</label>
+            <textarea id="meta-descricao" rows="2" minlength="5" placeholder="Critério objetivo da entrega" required></textarea>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="meta-complexidade">Complexidade</label>
+              <select id="meta-complexidade" required></select>
+            </div>
+            <div class="field">
+              <label for="meta-horas">Horas estimadas</label>
+              <input id="meta-horas" type="number" min="0.5" step="0.5" value="16" required />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="meta-prazo">Prazo</label>
+              <input id="meta-prazo" type="date" required />
+            </div>
+            <div class="field">
+              <label for="meta-status">Status</label>
+              <select id="meta-status">
+                <option value="A_FAZER">A fazer</option>
+                <option value="EM_ANDAMENTO">Em andamento</option>
+                <option value="CONCLUIDA">Concluída</option>
+                <option value="ATRASADA">Atrasada</option>
+              </select>
+            </div>
+          </div>
+          <footer class="modal-footer">
+            <button type="button" class="btn btn-ghost" data-close-modal="modal-meta">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Salvar</button>
+          </footer>
+        </form>
+      </div>
+    </div>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

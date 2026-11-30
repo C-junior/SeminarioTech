@@ -8,10 +8,12 @@ import { authMiddleware } from "../middlewares/authMiddleware.js";
 
 const auxiliarRoutes = Router();
 
-auxiliarRoutes.use(authMiddleware);
-
-auxiliarRoutes.get("/unidades", listarUnidades);
-auxiliarRoutes.get("/parametros-complexidade", listarParametrosComplexidade);
-auxiliarRoutes.get("/servidores", listarServidores);
+auxiliarRoutes.get("/unidades", authMiddleware, listarUnidades);
+auxiliarRoutes.get(
+  "/parametros-complexidade",
+  authMiddleware,
+  listarParametrosComplexidade
+);
+auxiliarRoutes.get("/servidores", authMiddleware, listarServidores);
 
 export { auxiliarRoutes };

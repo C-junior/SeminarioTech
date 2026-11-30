@@ -1,9 +1,12 @@
 # Sistema de Gestão do Teletrabalho (SGT-TO) — API REST
 
 **Instituição Parceira:** Agência de Tecnologia da Informação do Estado do Tocantins (ATI-TO)  
-**Disciplina:** Programação para Web II (2026.2) — UNITINS (CST em Análise e Desenvolvimento de Sistemas)
+**Curso:** TECNOLOGIA EM ANÁLISE E DESENVOLVIMENTO DE SISTEMAS - TADS (UNITINS — Programação para Web II / 2026.2)  
+**Repositório:** https://github.com/C-junior/SeminarioTech
 
 API REST desenvolvida para gerenciar a pactuação de **Planos de Trabalho** e o acompanhamento de **Metas de Atividade** de servidores públicos estaduais em regime de teletrabalho (em conformidade com o Decreto Estadual nº 6.795/2024 e a Resolução CAST nº 01/2024), contando com autenticação JWT, controle de acesso baseado em perfis (RBAC), trilha de auditoria e fluxo completo de recuperação de senha.
+
+> **Interface Web Opcional:** Ao iniciar o servidor, o projeto também disponibiliza uma interface web opcional em `http://localhost:3000` para visualização e testes interativos. Conforme o briefing da disciplina, toda a avaliação é realizada diretamente pelas rotas da API e pela coleção JSON.
 
 ---
 
@@ -31,7 +34,7 @@ API REST desenvolvida para gerenciar a pactuação de **Planos de Trabalho** e o
 
 1. **Clonar o repositório:**
    ```bash
-   git clone <URL_DO_REPOSITORIO>
+   git clone https://github.com/C-junior/SeminarioTech.git
    cd SeminarioTech
    ```
 
@@ -126,7 +129,7 @@ Authorization: Bearer <TOKEN_JWT>
 
 ### CRUD 1 — Planos de Trabalho (Responsável: Cristóvão Rodrigues de Carvalho Junior)
 
-> Operações de escrita (`POST`, `PUT`, `DELETE`, `POST /:id/clonar`) exigem perfil `CHEFIA_IMEDIATA` ou `GESTOR_ESTRATEGICO` (retornando `403` para `SERVIDOR`). Consultas (`GET`) aceitam qualquer perfil autenticado.
+> **Regra de Perfil (RBAC — Importante):** Todas as operações de criação e modificação em `/planos` (`POST /planos`, `PUT /planos/:id`, `DELETE /planos/:id` e `POST /planos/:id/clonar`) **devem ser executadas por um usuário autenticado com perfil de chefia** (`CHEFIA_IMEDIATA` ou `GESTOR_ESTRATEGICO`). Usuários com perfil `SERVIDOR` têm acesso somente leitura (`GET`) em `/planos` e recebem `403 Forbidden` ao tentar criar, editar, clonar ou excluir um plano.
 
 | Método | URL | Descrição | Exige Token |
 | :--- | :--- | :--- | :--- |
@@ -215,13 +218,14 @@ O arquivo de coleção de requisições está localizado em:
 3. A coleção já possui variáveis configuradas (`baseUrl`, `token`, `planoId`, `planoClonadoId`, `metaId`, `resetToken`, além dos UUIDs do `seed`).
 
 ### Usuários pré-cadastrados pelo Seed (opcional)
-- **Chefia Imediata:** `chefia@ati.to.gov.br` | Senha: `Senha@123`
-- **Servidor:** `servidor@ati.to.gov.br` | Senha: `Senha@123`
+- **Chefia Imediata (`CHEFIA_IMEDIATA` — pode criar/alterar/excluir planos):** `chefia@ati.to.gov.br` | Senha: `Senha@123`
+- **Servidor (`SERVIDOR` — somente leitura em `/planos`):** `servidor@ati.to.gov.br` | Senha: `Senha@123`
 
 ### Ordem recomendada de execução
 
 1. **Pasta `01 - Autenticação`:**
-   - Execute `1. Cadastrar Usuário (Chefia Imediata)` (`POST /auth/register`) — espera `201 Created`. *(Nota: é importante manter `perfilRbac: "CHEFIA_IMEDIATA"` para ter permissão de criar/editar/excluir no CRUD de Planos).*
+   - Execute `1. Cadastrar Usuário (Chefia Imediata)` (`POST /auth/register`) — espera `201 Created`.
+   - **Atenção ao perfil de chefia:** Para testar criação, atualização, clonagem e exclusão de **Planos de Trabalho** (`/planos`), o usuário logado **deve possuir perfil `CHEFIA_IMEDIATA` (ou `GESTOR_ESTRATEGICO`)**. A requisição `POST /auth/register` da coleção já envia `"perfilRbac": "CHEFIA_IMEDIATA"` preenchido; caso cadastre manualmente outro usuário, certifique-se de informar esse perfil (ou faça login com `chefia@ati.to.gov.br`).
    - Execute `2. Login (Gera Token JWT)` (`POST /auth/login`) — espera `200 OK` e salva automaticamente a variável `{{token}}` no Postman (se usar Insomnia/Thunder Client, copie o `token` retornado para a variável `token`).
    - *(Opcional)* Execute `3. Login com Senha Incorreta` para validar o retorno `401 Unauthorized`.
 
@@ -229,7 +233,7 @@ O arquivo de coleção de requisições está localizado em:
    - Execute `GET /health` e as listagens autenticadas (`/unidades`, `/parametros-complexidade`, `/servidores`) para confirmar o funcionamento do middleware JWT e os IDs do seed.
 
 3. **Pasta `03 - CRUD Planos de Trabalho (Cristóvão)`:**
-   - Execute na ordem `1` -> `6`: `POST /planos` (`201`, salva `{{planoId}}`), `GET /planos` (`200`), `GET /planos/{{planoId}}` (`200`), `PUT /planos/{{planoId}}` (`200`), `POST /planos/{{planoId}}/clonar` (`201`, salva `{{planoClonadoId}}`) e `DELETE /planos/{{planoClonadoId}}` (`200`).
+   - Execute na ordem `1` -> `6` utilizando o token do perfil de chefia: `POST /planos` (`201`, salva `{{planoId}}`), `GET /planos` (`200`), `GET /planos/{{planoId}}` (`200`), `PUT /planos/{{planoId}}` (`200`), `POST /planos/{{planoId}}/clonar` (`201`, salva `{{planoClonadoId}}`) e `DELETE /planos/{{planoClonadoId}}` (`200`).
 
 4. **Pasta `04 - CRUD Metas de Atividade (Wendell)`:**
    - Execute na ordem `1` -> `5`: `POST /metas` (`201`, vinculada a `{{planoId}}` e salva `{{metaId}}`), `GET /metas` (`200`), `GET /metas/{{metaId}}` (`200`), `PUT /metas/{{metaId}}` (`200`) e `DELETE /metas/{{metaId}}` (`200`).
