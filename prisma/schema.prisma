@@ -1,0 +1,194 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model UnidadeLotacao {
+  id                String     @id @default(uuid())
+  sigla             String     @unique
+  nomeOrgao         String     @map("nome_orgao")
+  limiteTeletrabPct Float      @default(20.0) @map("limite_teletrab_pct")
+  atualizadoEm      DateTime   @updatedAt @map("atualizado_em")
+  servidores        Servidor[]
+
+  @@map("unidade_lotacao")
+}
+
+model Servidor {
+  id               String   @id @default(uuid())
+  email            String   @unique
+  senhaHash        String   @map("senha_hash")
+  cpf              String?  @unique
+  matricula        String?  @unique
+  nomeCompleto     String   @map("nome_completo")
+  cargoFuncao      String   @default("Analista de Sistemas") @map("cargo_funcao")
+  perfilRbac       String   @default("SERVIDOR") @map("perfil_rbac")
+  emTeletrabalho   Boolean  @default(true) @map("em_teletrabalho")
+  unidadeId        String?  @map("unidade_id")
+  chefiaImediataId String?  @map("chefia_imediata_id")
+  criadoEm         DateTime @default(now()) @map("criado_em")
+  atualizadoEm     DateTime @updatedAt @map("atualizado_em")
+
+  unidade                   UnidadeLotacao?      @relation(fields: [unidadeId], references: [id], onDelete: SetNull)
+  chefiaImediata            Servidor?            @relation("ChefiaSubordinados", fields: [chefiaImediataId], references: [id], onDelete: SetNull)
+  subordinados              Servidor[]           @relation("ChefiaSubordinados")
+  passwordResetTokens       PasswordResetToken[]
+  planosComoServidor        PlanoTrabalho[]      @relation("PlanosDoServidor")
+  planosComoChefia          PlanoTrabalho[]      @relation("PlanosDaChefia")
+  evidencias                EvidenciaEntrega[]
+  justificativasDeliberadas Justificativa[]      @relation("JustificativasDeliberadas")
+  avaliacoesComoServidor    AvaliacaoMensal[]    @relation("AvaliacoesDoServidor")
+  avaliacoesComoChefia      AvaliacaoMensal[]    @relation("AvaliacoesDaChefia")
+  auditLogs                 AuditLog[]
+
+  @@map("servidor")
+}
+
+model PasswordResetToken {
+  id         String    @id @default(uuid())
+  servidorId String    @map("servidor_id")
+  token      String    @unique
+  expiraEm   DateTime  @map("expira_em")
+  usado      Boolean   @default(false)
+  usadoEm    DateTime? @map("usado_em")
+  criadoEm   DateTime  @default(now()) @map("criado_em")
+
+  servidor Servidor @relation(fields: [servidorId], references: [id], onDelete: Cascade)
+
+  @@map("password_reset_token")
+}
+
+model ParametroComplexidade {
+  id                String          @id @default(uuid())
+  faixaNome         String          @unique @map("faixa_nome")
+  criterioParametro String          @map("criterio_parametro")
+  horasMin          Int             @map("horas_min")
+  horasMax          Int             @map("horas_max")
+  ativo             Boolean         @default(true)
+  metas             MetaAtividade[]
+
+  @@map("parametro_complexidade")
+}
+
+model PlanoTrabalho {
+  id                 String    @id @default(uuid())
+  servidorId         String    @map("servidor_id")
+  chefiaId           String    @map("chefia_id")
+  planoOrigemCloneId String?   @map("plano_origem_clone_id")
+  anoCompetencia     Int       @map("ano_competencia")
+  mesCompetencia     Int       @map("mes_competencia")
+  versao             Int       @default(1)
+  modalidade         String
+  horasPresenciais   Float     @default(0) @map("horas_presenciais")
+  horasTeletrabalho  Float     @map("horas_teletrabalho")
+  status             String    @default("RASCUNHO")
+  aceiteServidorEm   DateTime? @map("aceite_servidor_em")
+  aceiteChefiaEm     DateTime? @map("aceite_chefia_em")
+  criadoEm           DateTime  @default(now()) @map("criado_em")
+  atualizadoEm       DateTime  @updatedAt @map("atualizado_em")
+
+  servidor         Servidor         @relation("PlanosDoServidor", fields: [servidorId], references: [id], onDelete: Restrict)
+  chefia           Servidor         @relation("PlanosDaChefia", fields: [chefiaId], references: [id], onDelete: Restrict)
+  planoOrigemClone PlanoTrabalho?   @relation("ClonagemPlano", fields: [planoOrigemCloneId], references: [id], onDelete: SetNull)
+  clones           PlanoTrabalho[]  @relation("ClonagemPlano")
+  metas            MetaAtividade[]
+  avaliacao        AvaliacaoMensal?
+
+  @@unique([servidorId, anoCompetencia, mesCompetencia, versao])
+  @@map("plano_trabalho")
+}
+
+model MetaAtividade {
+  id                      String   @id @default(uuid())
+  planoId                 String   @map("plano_id")
+  parametroComplexidadeId String   @map("parametro_complexidade_id")
+  tituloMeta              String   @map("titulo_meta")
+  descricaoEntrega        String   @map("descricao_entrega")
+  horasEstimadas          Float    @map("horas_estimadas")
+  dataPrazo               DateTime @map("data_prazo")
+  statusExecucao          String   @default("A_FAZER") @map("status_execucao")
+  criadoEm                DateTime @default(now()) @map("criado_em")
+  atualizadoEm            DateTime @updatedAt @map("atualizado_em")
+
+  plano                 PlanoTrabalho         @relation(fields: [planoId], references: [id], onDelete: Cascade)
+  parametroComplexidade ParametroComplexidade @relation(fields: [parametroComplexidadeId], references: [id], onDelete: Restrict)
+  evidencias            EvidenciaEntrega[]
+  justificativa         Justificativa?
+
+  @@map("meta_atividade")
+}
+
+model EvidenciaEntrega {
+  id                String   @id @default(uuid())
+  metaId            String   @map("meta_id")
+  servidorId        String   @map("servidor_id")
+  tipoEvidencia     String   @map("tipo_evidencia")
+  caminhoArquivo    String?  @map("caminho_arquivo")
+  numeroProcessoSgd String?  @map("numero_processo_sgd")
+  enviadoEm         DateTime @default(now()) @map("enviado_em")
+
+  meta     MetaAtividade @relation(fields: [metaId], references: [id], onDelete: Cascade)
+  servidor Servidor      @relation(fields: [servidorId], references: [id], onDelete: Restrict)
+
+  @@map("evidencia_entrega")
+}
+
+model Justificativa {
+  id                  String    @id @default(uuid())
+  metaId              String    @unique @map("meta_id")
+  chefiaDeliberanteId String?   @map("chefia_deliberante_id")
+  motivoTexto         String    @map("motivo_texto")
+  anexoComprobatorio  String?   @map("anexo_comprobatorio")
+  statusDeliberacao   String    @default("PENDENTE") @map("status_deliberacao")
+  parecerChefia       String?   @map("parecer_chefia")
+  criadoEm            DateTime  @default(now()) @map("criado_em")
+  deliberadoEm        DateTime? @map("deliberado_em")
+
+  meta              MetaAtividade @relation(fields: [metaId], references: [id], onDelete: Cascade)
+  chefiaDeliberante Servidor?     @relation("JustificativasDeliberadas", fields: [chefiaDeliberanteId], references: [id], onDelete: SetNull)
+
+  @@map("justificativa")
+}
+
+model AvaliacaoMensal {
+  id                 String    @id @default(uuid())
+  planoId            String    @unique @map("plano_id")
+  servidorId         String    @map("servidor_id")
+  chefiaAvaliadoraId String    @map("chefia_avaliadora_id")
+  anoCompetencia     Int       @map("ano_competencia")
+  mesCompetencia     Int       @map("mes_competencia")
+  notaGeral          Float?    @map("nota_geral")
+  parecerQualitativo String?   @map("parecer_qualitativo")
+  horasNaoAcolhidas  Float     @default(0) @map("horas_nao_acolhidas")
+  divisorJornada     Int       @default(8) @map("divisor_jornada")
+  faltasApuradas     Float     @default(0) @map("faltas_apuradas")
+  statusCompetencia  String    @default("ABERTA") @map("status_competencia")
+  fechadaEm          DateTime? @map("fechada_em")
+  hashIntegridade    String?   @map("hash_integridade")
+
+  plano            PlanoTrabalho @relation(fields: [planoId], references: [id], onDelete: Restrict)
+  servidor         Servidor      @relation("AvaliacoesDoServidor", fields: [servidorId], references: [id], onDelete: Restrict)
+  chefiaAvaliadora Servidor      @relation("AvaliacoesDaChefia", fields: [chefiaAvaliadoraId], references: [id], onDelete: Restrict)
+
+  @@unique([servidorId, anoCompetencia, mesCompetencia])
+  @@map("avaliacao_mensal")
+}
+
+model AuditLog {
+  id              Int      @id @default(autoincrement())
+  usuarioId       String?  @map("usuario_id")
+  entidadeAfetada String   @map("entidade_afetada")
+  idRegistro      String?  @map("id_registro")
+  acao            String
+  payloadJson     String?  @map("payload_json")
+  ipOrigem        String?  @map("ip_origem")
+  ocorridoEm      DateTime @default(now()) @map("ocorrido_em")
+
+  usuario Servidor? @relation(fields: [usuarioId], references: [id], onDelete: SetNull)
+
+  @@map("audit_log")
+}

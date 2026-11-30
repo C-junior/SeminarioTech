@@ -1,0 +1,10 @@
+node_modules/
+.env
+material de apoio/
+*.db
+*.db-journal
+*.sqlite
+*.pdf
+*.docx
+npm-debug.log*
+.DS_Store
